@@ -767,8 +767,10 @@
     }
 
     .revivido {
-      animation: subirAlCielo 10s ease forwards !important;
+      animation: subirAlcielo 10s ease-in-out !important;
+      z-index: 60 !important;
     }
+
     
     @keyframes subirAlCielo {
       0% {
@@ -796,12 +798,12 @@
       }
 
       35% {
-        transform: translateY(-80px) scale(1.08);
+        transform: translateY(-60px) scale(1.08);
         filter: brightness(1.5);
       }
 
       70% {
-        transform: translateY(-250px) scale(1.1);
+        transform: translateY(-250px) scale(1.12);
         filter: brightness(1.8);
       }
 
@@ -1220,20 +1222,34 @@
     function revivirEquipo() {
       const caminantes = document.querySelectorAll(".caminante");
       const mensaje = document.getElementById("mensajeFinal");
+      const duracionRevivir = 7000;
       
-      caminantes.forEach((persona) => {
+      caminantes.forEach((persona, index) => {
         persona.classList.remove("revivido");
+
+        /*
+          Guardamos la posición actual del caminante antes de activar la animación.
+          Así no salta raro hacia el cielo ni se queda pegado al volver.
+        */
+        persona.style.top = getComputedStyle(persona).top;
+
         void persona.offsetWidth;
-        persona.classList.add("revivido");
+        setTimeout(() => {
+          persona.classList.add("revivido");
+        }, index * 140);
       });
-      
+
       mensaje.classList.add("activo");
-      
       lanzarConfeti();
-      
+
       setTimeout(() => {
+        caminantes.forEach((persona) => {
+          persona.classList.remove("revivido");
+          persona.style.top = "";
+        });
+
         mensaje.classList.remove("activo");
-      }, 8000);
+      }, duracionRevivir + 900);
     }
 
     function lanzarConfeti() {
