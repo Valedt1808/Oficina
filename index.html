@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa del Equipo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .pantalla {
+      min-height: 100vh;
+      background:
+        linear-gradient(to bottom, #7ed6ff 0%, #e7faff 30%, #f5c16d 58%, #1e1e1e 100%);
+      padding-bottom: 35px;
+    }
+
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(0,0,0,0.78);
+      border-bottom: 4px solid #ffd447;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hud h1 {
+      margin: 0;
+      color: #ffd447;
+      font-size: 26px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .hud-info {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #222;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 14px;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .acciones {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .boton {
+      cursor: pointer;
+      border: none;
+      font-weight: 900;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 3px solid #fff;
+      box-shadow: 4px 4px 0 #000;
+      font-size: 15px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .boton:hover {
+      transform: translateY(-3px);
+      box-shadow: 6px 6px 0 #000;
+    }
+
+    .boton-revivir {
+      background: linear-gradient(to bottom, #7dff8a, #1fb83b);
+      color: #062b0d;
+    }
+
+    .boton-pausa {
+      background: linear-gradient(to bottom, #fff2a8, #ffbf47);
+      color: #3b2600;
+    }
+
+    .mapa {
+      width: 96%;
+      max-width: 1250px;
+      margin: 25px auto;
+      border: 6px solid #fff;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 0 0 6px #222, 0 18px 40px rgba(0,0,0,0.45);
+    }
+
+    .zona {
+      position: relative;
+      padding: 38px 18px;
+      overflow: hidden;
+    }
+
+    .zona h2 {
+      text-align: center;
+      margin: 0 auto 46px;
+      font-size: 30px;
+      color: #17324d;
+      text-shadow: none;
+      position: relative;
+      z-index: 30;
+      line-height: 1.2;
+      background: rgba(255,255,255,0.94);
+      border: 3px solid rgba(255,255,255,0.98);
+      border-radius: 24px;
+      padding: 12px 22px;
+      width: fit-content;
+      max-width: 92%;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.16);
+    }
+
+    /* ===================== */
+    /* CIELO */
+    /* ===================== */
+
+    .cielo {
+      min-height: 690px;
+      overflow: visible;
+      padding-bottom: 145px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.8), transparent 12%),
+        linear-gradient(to bottom, #50bfff, #d9f7ff);
+    }
+
+    .nube {
+      position: absolute;
+      font-size: 58px;
+      opacity: 0.85;
+      animation: nube 7s ease-in-out infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .nube1 { top: 35px; left: 6%; }
+    .nube2 { top: 95px; right: 8%; animation-delay: 1s; }
+    .nube3 { top: 205px; left: 22%; animation-delay: 2s; }
+
+    @keyframes nube {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    .dios-card {
+      width: 440px;
+      max-width: 96%;
+      margin: 0 auto 48px;
+      background: rgba(255,255,255,0.96);
+      color: #222;
+      border: 5px solid #ffe45c;
+      border-radius: 32px;
+      padding: 22px 18px 25px;
+      text-align: center;
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 6;
+    }
+
+    .dios-card::before {
+      content: "✨";
+      position: absolute;
+      left: 22px;
+      top: 16px;
+      font-size: 32px;
+    }
+
+    .dios-card::after {
+      content: "✨";
+      position: absolute;
+      right: 22px;
+      top: 16px;
+      font-size: 32px;
+    }
+
+    .dios-persona {
+      position: relative;
+      width: 130px;
+      height: 180px;
+      margin: 0 auto 4px;
+      animation: diosFlota 3.5s ease-in-out infinite;
+    }
+
+    @keyframes diosFlota {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .halo {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 75px;
+      height: 20px;
+      border: 6px solid #ffd447;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 12px #ffd447;
+      z-index: 5;
+    }
+
+    .dios-cabeza {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffdf4d, #ff8f1f);
+      border: 5px solid #fff;
+      margin: 8px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 7px 0 #c97800;
+      overflow: hidden;
+      position: relative;
+      z-index: 4;
+    }
+
+    .dios-cuerpo {
+      width: 66px;
+      height: 72px;
+      background: linear-gradient(to bottom, #fff5b8, #ffd447);
+      border-radius: 25px 25px 18px 18px;
+      margin: -2px auto 0;
+      border: 4px solid #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brazo-dios {
+      position: absolute;
+      top: 88px;
+      width: 22px;
+      height: 86px;
+      background: #ffd1a9;
+      border-radius: 20px;
+      border: 3px solid #fff;
+      transform-origin: top;
+      z-index: 1;
+    }
+
+    .brazo-dios.izq {
+      left: 3px;
+      transform: rotate(48deg);
+    }
+
+    .brazo-dios.der {
+      right: 3px;
+      transform: rotate(-48deg);
+    }
+
+    .dios-nombre {
+      font-weight: 900;
+      font-size: 20px;
+      margin-top: 4px;
+      color: #17324d;
+    }
+
+    .dios-detalle {
+      font-size: 14px;
+      opacity: 0.78;
+      margin-top: 4px;
+      color: #17324d;
+    }
+
+    .abrazo-texto {
+      margin: 14px auto 0;
+      background: #fff4b5;
+      border: 3px dashed #ffb703;
+      border-radius: 20px;
+      padding: 10px;
+      font-weight: 900;
+      font-size: 14px;
+      max-width: 310px;
+      color: #17324d;
+    }
+
+    .equipo-cielo {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 34px;
+      position: relative;
+      z-index: 8;
+      padding-bottom: 55px;
+    }
+
+    .avatar-persona {
+      position: relative;
+      width: 112px;
+      height: 188px;
+      text-align: center;
+      animation: flotarPersona 4s ease-in-out infinite;
+    }
+
+    .avatar-persona:nth-child(1) { animation-duration: 3.8s; }
+    .avatar-persona:nth-child(2) { animation-duration: 4.3s; animation-delay: 0.4s; }
+    .avatar-persona:nth-child(3) { animation-duration: 4.8s; animation-delay: 0.8s; }
+    .avatar-persona:nth-child(4) { animation-duration: 3.9s; animation-delay: 1.2s; }
+    .avatar-persona:nth-child(5) { animation-duration: 4.5s; animation-delay: 1.6s; }
+    .avatar-persona:nth-child(6) { animation-duration: 4.1s; animation-delay: 2s; }
+
+    @keyframes flotarPersona {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .alitas::before {
+      content: "😇";
+      position: absolute;
+      top: -25px;
+      right: 0;
+      font-size: 28px;
+      z-index: 4;
+    }
+
+    /* ===================== */
+    /* PERSONITAS */
+    /* ===================== */
+
+    .cabeza {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ffd1a9;
+      border: 4px solid white;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 23px;
+      color: #333;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+      overflow: hidden;
+      position: relative;
+      z-index: 5;
+    }
+
+    .foto-avatar span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .foto-avatar img {
+      display: none;
+    }
+
+    .foto-avatar.tiene-foto img {
+      display: block;
+    }
+
+    .foto-avatar.tiene-foto span {
+      display: none;
+    }
+
+    .cabeza img,
+    .dios-cabeza img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+    }
+
+    .cuerpo {
+      width: 54px;
+      height: 60px;
+      background: #6c63ff;
+      border-radius: 22px 22px 15px 15px;
+      margin: -2px auto 0;
+      border: 3px solid white;
+      position: relative;
+      z-index: 3;
+    }
+
+    .avatar-persona:nth-child(2n) .cuerpo,
+    .caminante:nth-child(2n) .cuerpo {
+      background: #ff70a6;
+    }
+
+    .avatar-persona:nth-child(3n) .cuerpo,
+    .caminante:nth-child(3n) .cuerpo {
+      background: #00b4d8;
+    }
+
+    .brazos::before,
+    .brazos::after {
+      content: "";
+      position: absolute;
+      top: 70px;
+      width: 14px;
+      height: 50px;
+      background: #ffd1a9;
+      border-radius: 12px;
+      border: 2px solid white;
+      transform-origin: top;
+      z-index: 2;
+    }
+
+    .brazos::before {
+      left: 18px;
+      transform: rotate(24deg);
+    }
+
+    .brazos::after {
+      right: 18px;
+      transform: rotate(-24deg);
+    }
+
+    .piernas::before,
+    .piernas::after {
+      content: "";
+      position: absolute;
+      top: 121px;
+      width: 16px;
+      height: 48px;
+      background: #303030;
+      border-radius: 12px;
+      border: 2px solid white;
+      transform-origin: top;
+      z-index: 1;
+    }
+
+    .piernas::before {
+      left: 33px;
+      transform: rotate(5deg);
+    }
+
+    .piernas::after {
+      right: 33px;
+      transform: rotate(-5deg);
+    }
+
+    .nombre-persona {
+      position: absolute;
+      bottom: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 150px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #17324d;
+      text-shadow: none;
+      background: rgba(255,255,255,0.96);
+      border-radius: 999px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    /* ===================== */
+    /* CAMINO ENTRE MUNDOS */
+    /* ===================== */
+
+    .camino {
+      min-height: 710px;
+      background:
+        linear-gradient(to bottom, #d9f7ff 0%, #f5cd7a 48%, #444 100%);
+      position: relative;
+      padding-top: 92px;
+    }
+
+    .camino::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 250px;
+      transform: translateX(-50%);
+      width: 72%;
+      max-width: 880px;
+      height: 405px;
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0.25), rgba(0,0,0,0.15)),
+        #a8662f;
+      border: 8px dashed rgba(255,255,255,0.65);
+      border-radius: 220px;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.3), 8px 8px 0 rgba(0,0,0,0.25);
+      z-index: 1;
+    }
+
+    .portal {
+      position: absolute;
+      left: 35px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-weight: 900;
+      border: 3px solid white;
+      box-shadow: 4px 4px 0 black;
+      z-index: 5;
+    }
+
+    .portal-cielo {
+      top: 190px;
+      background: #9de2ff;
+      color: #06415c;
+    }
+
+    .portal-cementerio {
+      bottom: 55px;
+      background: #555;
+      color: white;
+    }
+
+    .flecha-mundo {
+      position: absolute;
+      right: 45px;
+      top: 380px;
+      z-index: 5;
+      background: rgba(255,255,255,0.92);
+      color: #17324d;
+      border: 3px solid #17324d;
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 4px 4px 0 black;
+      font-weight: 900;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .caminantes {
+      position: relative;
+      z-index: 8;
+      height: 455px;
+      max-width: 1050px;
+      margin: 30px auto 0;
+    }
+
+    .caminante {
+      position: absolute;
+      width: 112px;
+      height: 190px;
+      text-align: center;
+      animation:
+        entreMundos 4.8s infinite alternate ease-in-out,
+        saltitoCaminar 0.42s infinite ease-in-out;
+    }
+
+    .caminante:nth-child(1) {
+      left: 14%;
+      animation-duration: 4.2s, 0.38s;
+      animation-delay: 0s, 0s;
+    }
+
+    .caminante:nth-child(2) {
+      left: 34%;
+      animation-duration: 5s, 0.45s;
+      animation-delay: 0.8s, 0.15s;
+    }
+
+    .caminante:nth-child(3) {
+      left: 56%;
+      animation-duration: 4.6s, 0.4s;
+      animation-delay: 1.5s, 0.3s;
+    }
+
+    .caminante:nth-child(4) {
+      left: 76%;
+      animation-duration: 5.3s, 0.42s;
+      animation-delay: 2.2s, 0.45s;
+    }
+
+    .caminante .brazos::before {
+      animation: moverBrazoIzq 0.42s infinite ease-in-out;
+    }
+
+    .caminante .brazos::after {
+      animation: moverBrazoDer 0.42s infinite ease-in-out;
+    }
+
+    .caminante .piernas::before {
+      animation: moverPiernaIzq 0.42s infinite ease-in-out;
+    }
+
+    .caminante .piernas::after {
+      animation: moverPiernaDer 0.42s infinite ease-in-out;
+    }
+
+    @keyframes entreMundos {
+      0% {
+        top: 25px;
+        filter: brightness(1.2);
+      }
+
+      50% {
+        top: 205px;
+        filter: brightness(1);
+      }
+
+      100% {
+        top: 350px;
+        filter: brightness(0.75);
+      }
+    }
+
+    @keyframes saltitoCaminar {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-1deg); }
+      50% { transform: translateY(0) rotate(1deg); }
+      75% { transform: translateY(-4px) rotate(-1deg); }
+    }
+
+    @keyframes moverBrazoIzq {
+      0%, 100% { transform: rotate(30deg); }
+      50% { transform: rotate(-25deg); }
+    }
+
+    @keyframes moverBrazoDer {
+      0%, 100% { transform: rotate(-30deg); }
+      50% { transform: rotate(25deg); }
+    }
+
+    @keyframes moverPiernaIzq {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    @keyframes moverPiernaDer {
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    .pasitos {
+      position: absolute;
+      bottom: -70px;
+      width: 100%;
+      font-size: 22px;
+      animation: pasos 1s infinite;
+    }
+
+    @keyframes pasos {
+      0%, 100% { opacity: 0.35; transform: translateX(0); }
+      50% { opacity: 1; transform: translateX(5px); }
+    }
+
+    /* ===================== */
+    /* CEMENTERIO */
+    /* ===================== */
+
+    .cementerio {
+      min-height: 390px;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(255,255,255,0.08), transparent 10%),
+        linear-gradient(to bottom, #4c4c4c, #171717);
+    }
+
+    .fantasma {
+      position: absolute;
+      font-size: 46px;
+      opacity: 0.75;
+      animation: fantasma 4.5s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .fantasma1 { left: 8%; top: 105px; }
+    .fantasma2 { right: 12%; top: 155px; animation-delay: 1.9s; }
+    .fantasma3 { left: 10%; top: 30px; }
+    .fantasma4 { right: 10%; top: 250px; animation-delay: 1.9s; }
+
+    @keyframes fantasma {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-18px) rotate(6deg); }
+    }
+
+    .lapidas {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 8;
+    }
+
+    .lapida {
+      width: 185px;
+      height: 220px;
+      background: linear-gradient(to bottom, #bfbfbf, #737373);
+      border: 5px solid #444;
+      border-radius: 90px 90px 14px 14px;
+      color: #222;
+      text-align: center;
+      padding: 22px 14px;
+      box-shadow: 7px 7px 0 rgba(0,0,0,0.55);
+      position: relative;
+      transition: 0.25s;
+    }
+
+    .lapida::before {
+      content: "🪦";
+      display: block;
+      font-size: 35px;
+      margin-bottom: 4px;
+    }
+
+    .lapida-foto {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #d7d7d7;
+      border: 4px solid #f2f2f2;
+      margin: 6px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 23px;
+      color: #333;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .lapida-foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+    }
+
+    .lapida:hover {
+      transform: translateY(-7px) rotate(1deg);
+    }
+
+    .rip {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .lapida .nombre {
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .frase {
+      font-size: 12px;
+      margin-top: 10px;
+      color: #333;
+    }
+
+    .revivido {
+      animation: revivir 2.8s ease forwards;
+    }
+
+    @keyframes revivir {
+      0% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+
+      35% {
+        transform: translateY(-80px) scale(1.08);
+        filter: brightness(1.5);
+      }
+
+      70% {
+        transform: translateY(-250px) scale(1.1);
+        filter: brightness(1.8);
+      }
+
+      100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    .pausado * {
+      animation-play-state: paused !important;
+    }
+
+    .mensaje-final {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #fff;
+      color: #17324d;
+      border: 5px solid #ffd447;
+      border-radius: 25px;
+      padding: 25px;
+      width: 330px;
+      max-width: 90%;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 8px 8px 0 #000;
+      z-index: 99;
+      transition: 0.25s;
+    }
+
+    .mensaje-final.activo {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .confeti {
+      position: fixed;
+      top: -20px;
+      font-size: 24px;
+      animation: caer 2.4s linear forwards;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    @keyframes caer {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      background: #090909;
+      border-top: 4px solid #ffd447;
+      font-size: 13px;
+      color: #eee;
+    }
+
+    @media (max-width: 800px) {
+      .hud {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .hud h1 {
+        font-size: 22px;
+      }
+
+      .zona h2 {
+        font-size: 24px;
+        max-width: 94%;
+      }
+
+      .cielo {
+        min-height: 760px;
+        padding-bottom: 165px;
+      }
+
+      .equipo-cielo {
+        gap: 26px;
+      }
+
+      .camino {
+        min-height: 760px;
+        padding-top: 95px;
+      }
+
+      .camino::before {
+        width: 92%;
+        top: 275px;
+      }
+
+      .caminantes {
+        margin-top: 45px;
+      }
+
+      .caminante:nth-child(1) { left: 5%; }
+      .caminante:nth-child(2) { left: 29%; }
+      .caminante:nth-child(3) { left: 53%; }
+      .caminante:nth-child(4) { left: 74%; }
+
+      .portal {
+        left: 12px;
+        font-size: 12px;
+      }
+
+      .portal-cielo {
+        top: 215px;
+      }
+
+      .flecha-mundo {
+        right: 12px;
+        top: 405px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="pantalla" id="pantalla">
+
+    <div class="hud">
+      <h1>🎮 Mapa del Equipo</h1>
+
+      <div class="hud-info">
+        <div class="badge">☁️ Cielo: 7</div>
+        <div class="badge">🛤️ Camino: 4</div>
+        <div class="badge">🪦 Cementerio: 2</div>
+      </div>
+
+      <div class="acciones">
+        <button class="boton boton-revivir" onclick="revivirEquipo()">
+          ✨ Revivir equipo
+        </button>
+        <button class="boton boton-pausa" id="botonPausa" onclick="toggleAnimaciones()">
+          ⏸ Pausar caos
+        </button>
+      </div>
+    </div>
+
+    <main class="mapa">
+
+      <!-- CIELO -->
+      <section class="zona cielo">
+        <div class="nube nube1">☁️</div>
+        <div class="nube nube2">☁️</div>
+        <div class="nube nube3">☁️</div>
+
+        <h2>☁️ Reino Celestial de los Sobrevivientes ☁️</h2>
+
+        <div class="dios-card">
+          <div class="dios-persona">
+            <div class="halo"></div>
+            <div class="dios-cabeza foto-avatar">
+              <img data-nombre="Juan Cristobal" alt="Juan Cristóbal">
+              <span>JC</span>
+            </div>
+            <div class="brazo-dios izq"></div>
+            <div class="brazo-dios der"></div>
+            <div class="dios-cuerpo"></div>
+          </div>
+
+          <div class="dios-nombre">Juan Cristóbal</div>
+          <div class="dios-detalle">Dios supremo sosteniendo al equipo</div>
+          <div class="abrazo-texto">🤲 “Vengan, hijos míos del observatorio” 🤲</div>
+        </div>
+
+        <div class="equipo-cielo">
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Lexie" alt="Lexie">
+              <span>L</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Lexie</div>
+          </div>
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Javiera" alt="Javiera">
+              <span>J</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Javiera</div>
+          </div>
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Alex" alt="Alex">
+              <span>A</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Alex</div>
+          </div>
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Pablo" alt="Pablo">
+              <span>P</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Pablo</div>
+          </div>
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Jocelyn" alt="Jocelyn">
+              <span>J</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Jocelyn</div>
+          </div>
+
+          <div class="avatar-persona alitas">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Valentina" alt="Valentina">
+              <span>V</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Valentina</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CAMINO -->
+      <section class="zona camino">
+        <h2>🛤️ Camino ChileCompra 🛤️</h2>
+
+        <div class="portal portal-cielo">☁️ Entrada al cielo</div>
+        <div class="portal portal-cementerio">🪦 Zona peligrosa</div>
+
+        <div class="flecha-mundo">
+          Arriba los corazones<br>
+          abajo las licencias 😂
+        </div>
+
+        <div class="caminantes">
+
+          <div class="caminante">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Constanza" alt="Constanza">
+              <span>C</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Constanza</div>
+            <div class="pasitos">👣</div>
+          </div>
+
+          <div class="caminante">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Camila" alt="Camila">
+              <span>C</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Camila</div>
+            <div class="pasitos">👣</div>
+          </div>
+
+          <div class="caminante">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Ivonne" alt="Ivonne">
+              <span>I</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Ivonne</div>
+            <div class="pasitos">👣</div>
+          </div>
+
+          <div class="caminante">
+            <div class="cabeza foto-avatar">
+              <img data-nombre="Estefany" alt="Estefany">
+              <span>E</span>
+            </div>
+            <div class="brazos"></div>
+            <div class="cuerpo"></div>
+            <div class="piernas"></div>
+            <div class="nombre-persona">Estefany</div>
+            <div class="pasitos">👣</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CEMENTERIO -->
+      <section class="zona cementerio">
+        <h2>🪦 Cementerio de los Caídos 🪦</h2>
+
+        <div class="fantasma fantasma1">👻</div>
+        <div class="fantasma fantasma2">👻</div>
+        <div class="fantasma fantasma3">👻</div>
+        <div class="fantasma fantasma4">👻</div>
+
+        <div class="lapidas">
+
+          <div class="lapida muerto">
+            <div class="rip">R.I.P.</div>
+            <div class="lapida-foto foto-avatar">
+              <img data-nombre="Allen" alt="Allen">
+              <span>A</span>
+            </div>
+            <div class="nombre">Allen</div>
+            <div class="frase">Se fue, pero el Team aún lo recuerda.</div>
+          </div>
+
+          <div class="lapida muerto">
+            <div class="rip">R.I.P.</div>
+            <div class="lapida-foto foto-avatar">
+              <img data-nombre="Kevin" alt="Kevin">
+              <span>Kevin</span>
+            </div>
+            <div class="nombre">Kevin</div>
+            <div class="frase">Descansa en paz. Gracias por el grado.</div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Hecho con cariño, humor interno y cero aprobación formal de JC.
+    </footer>
+
+  </div>
+
+  <div class="mensaje-final" id="mensajeFinal">
+    ✨ Milagro laboral activado ✨<br>
+    El equipo revive por 3 segundos.
+  </div>
+
+  <script>
+    function cargarFotos() {
+      const extensiones = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
+      const fotos = document.querySelectorAll("img[data-nombre]");
+
+      fotos.forEach((img) => {
+        const base = img.dataset.nombre;
+        const nombresPosibles = generarNombresPosibles(base);
+        let intentoNombre = 0;
+        let intentoExtension = 0;
+
+        function probarSiguiente() {
+          if (intentoNombre >= nombresPosibles.length) return;
+
+          const nombreActual = nombresPosibles[intentoNombre];
+          const extensionActual = extensiones[intentoExtension];
+          img.src = `${nombreActual}.${extensionActual}`;
+
+          intentoExtension++;
+
+          if (intentoExtension >= extensiones.length) {
+            intentoExtension = 0;
+            intentoNombre++;
+          }
+        }
+
+        img.onload = function () {
+          img.parentElement.classList.add("tiene-foto");
+        };
+
+        img.onerror = function () {
+          probarSiguiente();
+        };
+
+        probarSiguiente();
+      });
+    }
+
+    function generarNombresPosibles(nombre) {
+      const limpio = nombre.trim();
+      const sinAcentos = limpio.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const minuscula = sinAcentos.toLowerCase();
+      const sinEspacios = sinAcentos.replace(/\s+/g, "");
+      const guion = sinAcentos.replace(/\s+/g, "-");
+      const guionBajo = sinAcentos.replace(/\s+/g, "_");
+
+      return [
+        limpio,
+        sinAcentos,
+        minuscula,
+        sinEspacios,
+        sinEspacios.toLowerCase(),
+        guion,
+        guion.toLowerCase(),
+        guionBajo,
+        guionBajo.toLowerCase()
+      ];
+    }
+
+    function revivirEquipo() {
+      const muertos = document.querySelectorAll(".muerto");
+      const mensaje = document.getElementById("mensajeFinal");
+
+      muertos.forEach((muerto) => {
+        muerto.classList.remove("revivido");
+        void muerto.offsetWidth;
+        muerto.classList.add("revivido");
+      });
+
+      mensaje.classList.add("activo");
+      lanzarConfeti();
+
+      setTimeout(() => {
+        mensaje.classList.remove("activo");
+      }, 2500);
+    }
+
+    function lanzarConfeti() {
+      const emojis = ["✨", "⭐", "💫", "🎉", "☁️", "👼", "🪦"];
+
+      for (let i = 0; i < 38; i++) {
+        const confeti = document.createElement("div");
+        confeti.className = "confeti";
+        confeti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        confeti.style.left = Math.random() * 100 + "vw";
+        confeti.style.animationDelay = Math.random() * 0.5 + "s";
+        confeti.style.fontSize = (18 + Math.random() * 16) + "px";
+
+        document.body.appendChild(confeti);
+
+        setTimeout(() => {
+          confeti.remove();
+        }, 2800);
+      }
+    }
+
+    function toggleAnimaciones() {
+      const pantalla = document.getElementById("pantalla");
+      const boton = document.getElementById("botonPausa");
+
+      pantalla.classList.toggle("pausado");
+
+      if (pantalla.classList.contains("pausado")) {
+        boton.textContent = "▶ Reanudar caos";
+      } else {
+        boton.textContent = "⏸ Pausar caos";
+      }
+    }
+
+    cargarFotos();
+  </script>
+
+</body>
+</html>
