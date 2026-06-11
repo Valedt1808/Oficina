@@ -767,7 +767,26 @@
     }
 
     .revivido {
-      animation: revivir 2.8s ease forwards;
+      animation: subirAlCielo 10s ease forwards !important;
+    }
+    
+    @keyframes subirAlCielo {
+      0% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      30% {
+        transform: translateY(-120px) scale(1.08);
+        filter: brightness(1.4);
+      }
+      70% {
+        transform: translateY(-260px) scale(1.15);
+        filter: brightness(1.8);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
     }
 
     @keyframes revivir {
@@ -966,7 +985,7 @@
             <div class="brazos"></div>
             <div class="cuerpo"></div>
             <div class="piernas"></div>
-            <div class="nombre-persona">Lexie</div>
+            <div class="nombre-persona">Lexi</div>
           </div>
 
           <div class="avatar-persona alitas">
@@ -1136,7 +1155,7 @@
 
   <div class="mensaje-final" id="mensajeFinal">
     ✨ Milagro laboral activado ✨<br>
-    El equipo revive por 3 segundos.
+    El equipo revive.
   </div>
 
   <script>
@@ -1199,21 +1218,22 @@
     }
 
     function revivirEquipo() {
-      const muertos = document.querySelectorAll(".muerto");
+      const caminantes = document.querySelectorAll(".caminante");
       const mensaje = document.getElementById("mensajeFinal");
-
-      muertos.forEach((muerto) => {
-        muerto.classList.remove("revivido");
-        void muerto.offsetWidth;
-        muerto.classList.add("revivido");
+      
+      caminantes.forEach((persona) => {
+        persona.classList.remove("revivido");
+        void persona.offsetWidth;
+        persona.classList.add("revivido");
       });
-
+      
       mensaje.classList.add("activo");
+      
       lanzarConfeti();
-
+      
       setTimeout(() => {
         mensaje.classList.remove("activo");
-      }, 2500);
+      }, 8000);
     }
 
     function lanzarConfeti() {
@@ -1231,7 +1251,7 @@
 
         setTimeout(() => {
           confeti.remove();
-        }, 2800);
+        }, 10000);
       }
     }
 
